@@ -176,6 +176,7 @@ templ AdminDashboardPage(
 								<select name="theme_preset">
 									<option value={ model.PresetStandard }>{ tr.PresetStandardOption }</option>
 									<option value={ model.PresetCompact }>{ tr.PresetCompactOption }</option>
+									<option value={ model.PresetGlass }>{ tr.PresetGlassOption }</option>
 								</select>
 							</div>
 							<div style="margin-top:0.9rem;">
@@ -301,6 +302,10 @@ templ tenantEditor(t model.Tenant, st model.TenantStatus, tr i18n.Translations) 
 				<form method="post" action={ templ.SafeURL(fmt.Sprintf("/admin/tenants/%d/preset", t.ID)) } style="margin:0;">
 					<input type="hidden" name="preset" value={ model.PresetCompact }/>
 					<button type="submit" class="adm-btn">{ tr.LoadCompactTheme }</button>
+				</form>
+				<form method="post" action={ templ.SafeURL(fmt.Sprintf("/admin/tenants/%d/preset", t.ID)) } style="margin:0;">
+					<input type="hidden" name="preset" value={ model.PresetGlass }/>
+					<button type="submit" class="adm-btn">{ tr.LoadGlassTheme }</button>
 				</form>
 				<a href={ templ.SafeURL(fmt.Sprintf("/admin/tenants/%d/theme-export", t.ID)) } class="adm-btn">{ tr.ExportThemeJSON }</a>
 			</div>
@@ -463,6 +468,13 @@ templ tenantEditor(t model.Tenant, st model.TenantStatus, tr i18n.Translations) 
 		</div>
 		<h3 class="adm-section-title">{ tr.Sec3Title }</h3>
 		<div class="adm-form-grid">
+			<div class="adm-field">
+				<label>{ tr.TemplateLabel }</label>
+				<select name="template">
+					<option value={ model.TemplateClassic } selected?={ model.NormalizeTemplate(t.Theme.Template) == model.TemplateClassic }>{ tr.TemplateClassicOption }</option>
+					<option value={ model.TemplateGlass } selected?={ model.NormalizeTemplate(t.Theme.Template) == model.TemplateGlass }>{ tr.TemplateGlassOption }</option>
+				</select>
+			</div>
 			<div class="adm-field">
 				<label>{ tr.RowLayoutLabel }</label>
 				<select name="row_layout">

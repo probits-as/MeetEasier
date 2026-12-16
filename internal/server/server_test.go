@@ -955,3 +955,80 @@ func TestTenantIPAllowlistAndFriendlyBlockedPage(t *testing.T) {
 		}
 	}
 }
+
+func TestGlassDisplayTemplateAndBundleRoundTrip(t *testing.T) {
+	srv, st, handler := setupTestServer(t)
+	ctx := context.Background()
+
+	// Create a tenant with the Glass preset
+	glassTenant := model.Tenant{
+		Slug:                "glass-office",
+		Name:                "Glass Office",
+		ProviderType:        model.ProviderMock,
+		MaxDays:             10,
+		MaxRoomLists:        10,
+		MaxRooms:            20,
+		MaxItems:            6,
+		BookingEnabled:      true,
+		ThemePreset:         model.PresetGlass,
+		Theme:               model.ThemeForPreset(model.PresetGlass),
+		PollIntervalSeconds: 60,
+	}
+	if err := st.CreateTenant(ctx, &glassTenant); err != nil {
+		t.Fatalf("CreateTenant glass: %v", err)
+	}
+	_ = srv.calMgr.ReloadTenants(ctx)
+	srv.calMgr.SyncTenantNow(ctx, glassTenant)
+
+	// 1. Flightboard renders Glass template + /css/glass.css + summary cards
+	reqFB := httptest.NewRequest(http.MethodGet, "/?tenant=glass-office", nil)
+	recFB := httptest.NewRecorder()
+	handler.ServeHTTP(recFB, reqFB)
+	fbBody := recFB.Body.String()
+	if recFB.Code != http.StatusOK {
+		t.Fatalf("expected 200 on glass flightboard, got %d", recFB.Code)
+	}
+	for _, want := range []string{`/css/glass.css`, `glass-root--dashboard`, `glass-summary-row`, `glass-room-list`} {
+		if !strings.Contains(fbBody, want) {
+			t.Fatalf("expected %q in glass flightboard HTML, got:\n%s", want, fbBody)
+		}
+	}
+
+	// 2. Flightboard HTMX partial renders Glass partial
+	reqPartial := httptest.NewRequest(http.MethodGet, "/partials/flightboard?tenant=glass-office", nil)
+	recPartial := httptest.NewRecorder()
+	handler.ServeHTTP(recPartial, reqPartial)
+	if recPartial.Code != http.StatusOK || !strings.Contains(recPartial.Body.String(), "glass-summary-row") {
+		t.Fatalf("expected glass partial on /partials/flightboard, got code=%d body=%s", recPartial.Code, recPartial.Body.String())
+	}
+
+	// 3. Single-room renders Glass single-room view + booking panel
+	reqSR := httptest.NewRequest(http.MethodGet, "/single-room/midnattssol?tenant=glass-office", nil)
+	recSR := httptest.NewRecorder()
+	handler.ServeHTTP(recSR, reqSR)
+	srBody := recSR.Body.String()
+	if recSR.Code != http.StatusOK {
+		t.Fatalf("expected 200 on glass single-room, got %d", recSR.Code)
+	}
+	for _, want := range []string{`/css/glass.css`, `glass-root--singleroom`, `glass-sr-inner`, `glass-booking-panel`} {
+		if !strings.Contains(srBody, want) {
+			t.Fatalf("expected %q in glass single-room HTML, got:\n%s", want, srBody)
+		}
+	}
+
+	// 4. ThemeBundle export/import preserves Theme.Template == "glass"
+	bundle, err := st.BuildThemeBundle(ctx, glassTenant)
+	if err != nil {
+		t.Fatalf("BuildThemeBundle: %v", err)
+	}
+	if bundle.Theme.Template != model.TemplateGlass {
+		t.Fatalf("expected exported bundle template=%q, got %q", model.TemplateGlass, bundle.Theme.Template)
+	}
+	target := model.Tenant{Slug: "imported-glass", Name: "Imported Glass", Theme: model.DefaultStandardTheme()}
+	if err := st.ApplyThemeBundle(ctx, &target, bundle, false); err != nil {
+		t.Fatalf("ApplyThemeBundle: %v", err)
+	}
+	if target.Theme.Template != model.TemplateGlass {
+		t.Fatalf("expected imported tenant template=%q, got %q", model.TemplateGlass, target.Theme.Template)
+	}
+}

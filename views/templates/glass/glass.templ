@@ -1,0 +1,612 @@
+package glass
+
+import (
+	"fmt"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+	"unicode"
+
+	"github.com/probits-as/meeteasier/internal/i18n"
+	"github.com/probits-as/meeteasier/internal/model"
+	"github.com/probits-as/meeteasier/views/layout"
+)
+
+func buildURL(path, tenantSlug string, explicitTenant bool, filter string) string {
+	q := url.Values{}
+	if explicitTenant && tenantSlug != "" {
+		q.Set("tenant", tenantSlug)
+	}
+	if filter != "" && filter != "all" && filter != "roomlist-all" {
+		q.Set("filter", filter)
+	}
+	if encoded := q.Encode(); encoded != "" {
+		return path + "?" + encoded
+	}
+	return path
+}
+
+func appendTenantQuery(path, tenantSlug string, explicitTenant bool) string {
+	if explicitTenant && tenantSlug != "" {
+		return path + "?tenant=" + url.QueryEscape(tenantSlug)
+	}
+	return path
+}
+
+func normalizedFilter(f string) string {
+	f = strings.TrimSpace(strings.ToLower(f))
+	f = strings.TrimPrefix(f, "roomlist-")
+	if f == "all" {
+		return ""
+	}
+	return f
+}
+
+func roomMatchesFilter(room model.Room, activeFilter string) bool {
+	f := normalizedFilter(activeFilter)
+	if f == "" {
+		return true
+	}
+	return room.RoomlistSlug() == f
+}
+
+func countRoomStates(rooms []model.Room, activeFilter string) (openCount int, busyCount int) {
+	for _, r := range rooms {
+		if !roomMatchesFilter(r, activeFilter) {
+			continue
+		}
+		if r.ErrorMessage != "" {
+			continue
+		}
+		if r.Busy {
+			busyCount++
+		} else {
+			openCount++
+		}
+	}
+	return openCount, busyCount
+}
+
+func isSameLocalDay(ms int64, now time.Time) bool {
+	if ms <= 0 {
+		return false
+	}
+	t := time.UnixMilli(ms).Local()
+	y1, m1, d1 := t.Date()
+	y2, m2, d2 := now.Local().Date()
+	return y1 == y2 && m1 == m2 && d1 == d2
+}
+
+func roomStateKey(room model.Room, now time.Time) string {
+	if room.ErrorMessage != "" {
+		return "error"
+	}
+	if room.Busy {
+		return "busy"
+	}
+	if len(room.Appointments) > 0 {
+		start := time.UnixMilli(room.Appointments[0].Start)
+		if diff := start.Sub(now); diff > 0 && diff <= 15*time.Minute {
+			return "soon"
+		}
+	}
+	return "open"
+}
+
+func statusText(labels model.ThemeLabels, room model.Room) string {
+	if room.ErrorMessage != "" {
+		return labels.StatusError
+	}
+	if room.Busy {
+		return labels.StatusBusy
+	}
+	return labels.StatusAvailable
+}
+
+func shouldShowHero(room model.Room, now time.Time) bool {
+	if len(room.Appointments) == 0 {
+		return false
+	}
+	if room.Busy {
+		return true
+	}
+	return isSameLocalDay(room.Appointments[0].Start, now)
+}
+
+func heroCountdown(room model.Room, now time.Time, tr i18n.Translations) string {
+	if len(room.Appointments) == 0 {
+		return ""
+	}
+	appt := room.Appointments[0]
+	if room.Busy {
+		rem := time.UnixMilli(appt.End).Sub(now)
+		if rem <= 0 {
+			return ""
+		}
+		return fmt.Sprintf(tr.GlassEndsInFmt, tr.FormatCompactDuration(rem))
+	}
+	until := time.UnixMilli(appt.Start).Sub(now)
+	if until <= 0 {
+		return ""
+	}
+	return fmt.Sprintf(tr.GlassStartsInFmt, tr.FormatCompactDuration(until))
+}
+
+func organizerInitials(name string) string {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return "?"
+	}
+	if idx := strings.Index(name, "@"); idx > 0 {
+		name = name[:idx]
+	}
+	fields := strings.FieldsFunc(name, func(r rune) bool {
+		return unicode.IsSpace(r) || r == '.' || r == '_' || r == '-'
+	})
+	if len(fields) == 0 {
+		return "?"
+	}
+	var b strings.Builder
+	for i, f := range fields {
+		if i >= 2 {
+			break
+		}
+		runes := []rune(f)
+		if len(runes) > 0 {
+			b.WriteRune(unicode.ToUpper(runes[0]))
+		}
+	}
+	if b.Len() == 0 {
+		return "?"
+	}
+	return b.String()
+}
+
+func roomTitle(tenant model.Tenant, room model.Room, alias string, found bool) string {
+	if found && room.Name != "" {
+		return room.Name + " - " + tenant.Name
+	}
+	return alias + " - " + tenant.Name
+}
+
+func activeFilterLabel(roomlists []string, activeFilter string, labels model.ThemeLabels) string {
+	f := normalizedFilter(activeFilter)
+	if f == "" {
+		return labels.FilterTitle
+	}
+	for _, rl := range roomlists {
+		if model.Slugify(rl) == f {
+			return rl
+		}
+	}
+	return labels.FilterTitle
+}
+
+templ HeadAssets() {
+	<link rel="preconnect" href="https://fonts.googleapis.com"/>
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+	<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+	<link rel="stylesheet" href="/css/glass.css"/>
+}
+
+templ FlightboardPage(tenant model.Tenant, status model.TenantStatus, activeFilter string, explicitTenant bool, tr i18n.Translations) {
+	@layout.BaseWithHead(tenant.Name+" - "+tr.EffectiveLabels(tenant.Theme).NavbarTitle, tenant, tr, HeadAssets()) {
+		<div class="glass-root glass-root--dashboard">
+			<div class="glass-bloom glass-bloom--dashboard" aria-hidden="true"></div>
+			<div class="glass-grid" aria-hidden="true"></div>
+			<div class="glass-inner">
+				@glassTopBar(tenant, status.Roomlists, activeFilter, explicitTenant, tr.EffectiveLabels(tenant.Theme), tr)
+				<div
+					id="flightboard-content"
+					class="glass-dashboard-body"
+					hx-get={ buildURL("/partials/flightboard", tenant.Slug, explicitTenant, activeFilter) }
+					hx-trigger="every 30s"
+					hx-swap="innerHTML"
+				>
+					@FlightboardPartial(tenant, status, activeFilter, explicitTenant, tr)
+				</div>
+				if strings.TrimSpace(tenant.Theme.FooterImageURL) != "" {
+					<div class="glass-footer-banner">
+						<img src={ tenant.Theme.FooterImageURL } alt={ tenant.Name }/>
+					</div>
+				}
+			</div>
+		</div>
+	}
+}
+
+templ glassTopBar(tenant model.Tenant, roomlists []string, activeFilter string, explicitTenant bool, labels model.ThemeLabels, tr i18n.Translations) {
+	<header class="glass-topbar">
+		<div class="glass-topbar__left">
+			if strings.TrimSpace(tenant.Theme.LogoURL) != "" {
+				<a class="glass-logo-link" href={ templ.SafeURL(buildURL("/", tenant.Slug, explicitTenant, "")) }>
+					<img class="glass-logo" src={ tenant.Theme.LogoURL } alt={ tenant.Name }/>
+				</a>
+			}
+			<h1 class="glass-title">{ labels.NavbarTitle }</h1>
+			if len(roomlists) > 0 {
+				<ul id="roomlist-filter" class="glass-filter">
+					<li>
+						<a href="#" class="current-filter glass-filter__btn">
+							<span>{ activeFilterLabel(roomlists, activeFilter, labels) }</span>
+							<svg class="glass-filter__caret" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+								<path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"></path>
+							</svg>
+						</a>
+						<ul class="glass-filter__menu">
+							<li class={ templ.KV("is-active", normalizedFilter(activeFilter) == "") }>
+								<a href={ templ.SafeURL(buildURL("/", tenant.Slug, explicitTenant, "")) }>
+									{ labels.FilterAllTitle }
+								</a>
+							</li>
+							for _, rl := range roomlists {
+								<li class={ templ.KV("is-active", normalizedFilter(activeFilter) == model.Slugify(rl)) }>
+									<a href={ templ.SafeURL(buildURL("/", tenant.Slug, explicitTenant, model.Slugify(rl))) }>
+										{ rl }
+									</a>
+								</li>
+							}
+						</ul>
+					</li>
+				</ul>
+			}
+		</div>
+		<div class="glass-topbar__right">
+			<div class="glass-clock-block">
+				<div class="glass-clock">
+					<span id="glass-clock-hm">{ tr.FormatClock(time.Now(), tenant.Theme, false) }</span>
+					<span id="glass-clock-sec" class="glass-clock__sec">{ fmt.Sprintf(":%02d", time.Now().Second()) }</span>
+				</div>
+				<div id="glass-date" class="glass-date">{ time.Now().Format("Monday, 02 January") }</div>
+			</div>
+		</div>
+	</header>
+}
+
+templ FlightboardPartial(tenant model.Tenant, status model.TenantStatus, activeFilter string, explicitTenant bool, tr i18n.Translations) {
+	if status.IsStale {
+		<div class="glass-banner glass-banner--stale">
+			<span>{ fmt.Sprintf(tr.StaleBannerFmt, status.LastError) }</span>
+			<span>{ fmt.Sprintf(tr.LastSyncedFmt, tr.FormatClock(status.LastSync, tenant.Theme, true)) }</span>
+		</div>
+	}
+	if status.LastError != "" && len(status.Rooms) == 0 {
+		<div class="glass-banner glass-banner--error">
+			{ fmt.Sprintf(tr.FetchRoomsErrorFmt, status.LastError) }
+		</div>
+	} else if !status.Initialized && len(status.Rooms) == 0 {
+		<div class="glass-spinner-wrap">
+			<img class="glass-spinner" alt={ tr.LoadingAlt } src="/svgs/spinner.svg"/>
+		</div>
+	} else {
+		@glassDashboardContent(tenant, status, activeFilter, explicitTenant, tr.EffectiveLabels(tenant.Theme), tr, time.Now())
+	}
+}
+
+templ glassDashboardContent(tenant model.Tenant, status model.TenantStatus, activeFilter string, explicitTenant bool, labels model.ThemeLabels, tr i18n.Translations, now time.Time) {
+	if openCount, busyCount := countRoomStates(status.Rooms, activeFilter); true {
+		<div class="glass-summary-row">
+			<div class="glass-summary-card glass-summary-card--open">
+				<span class="glass-summary-dot"></span>
+				<div>
+					<div class="glass-summary-label">{ tr.GlassAvailableRoomsLabel }</div>
+					<div class="glass-summary-val">{ strconv.Itoa(openCount) }</div>
+				</div>
+			</div>
+			<div class="glass-summary-card glass-summary-card--busy">
+				<span class="glass-summary-dot"></span>
+				<div>
+					<div class="glass-summary-label">{ tr.GlassBusyRoomsLabel }</div>
+					<div class="glass-summary-val">{ strconv.Itoa(busyCount) }</div>
+				</div>
+			</div>
+		</div>
+	}
+	<div class="glass-room-list">
+		for _, room := range status.Rooms {
+			if roomMatchesFilter(room, activeFilter) {
+				@glassRoomRow(tenant, room, explicitTenant, labels, tr, now)
+			}
+		}
+	</div>
+}
+
+templ glassRoomRow(tenant model.Tenant, room model.Room, explicitTenant bool, labels model.ThemeLabels, tr i18n.Translations, now time.Time) {
+	if room.ErrorMessage == "" {
+		<a
+			class={ "glass-room-row glass-state-" + roomStateKey(room, now) }
+			href={ templ.SafeURL(buildURL("/single-room/"+room.RoomAlias, tenant.Slug, explicitTenant, "")) }
+		>
+			@glassRoomRowInner(tenant, room, labels, tr, now)
+		</a>
+	} else {
+		<div class={ "glass-room-row glass-state-error" } title={ room.ErrorMessage }>
+			@glassRoomRowInner(tenant, room, labels, tr, now)
+		</div>
+	}
+}
+
+templ glassRoomRowInner(tenant model.Tenant, room model.Room, labels model.ThemeLabels, tr i18n.Translations, now time.Time) {
+	<div class="glass-room-row__status">
+		<span class="glass-status-pill">
+			<span class="glass-status-dot"></span>
+			{ statusText(labels, room) }
+		</span>
+	</div>
+	<div class="glass-room-row__identity">
+		<div class="glass-room-row__name">{ room.Name }</div>
+		if strings.TrimSpace(room.Roomlist) != "" {
+			<div class="glass-room-row__meta">{ room.Roomlist }</div>
+		}
+	</div>
+	<div class="glass-room-row__meeting">
+		if len(room.Appointments) > 0 {
+			<div class="glass-room-row__subject">
+				if !room.Busy && strings.TrimSpace(labels.NextUp) != "" {
+					<span class="glass-room-row__prefix">{ labels.NextUp }:</span>
+				}
+				<span>{ room.Appointments[0].Subject }</span>
+			</div>
+			<div class="glass-room-row__sub">
+				<span
+					data-start-ms={ strconv.FormatInt(room.Appointments[0].Start, 10) }
+					data-end-ms={ strconv.FormatInt(room.Appointments[0].End, 10) }
+					data-show-weekday={ strconv.FormatBool(tenant.Theme.ShowWeekdayInTime || !isSameLocalDay(room.Appointments[0].Start, now)) }
+				>
+					{ tr.FormatTimeRange(room.Appointments[0].Start, room.Appointments[0].End, tenant.Theme.ShowWeekdayInTime || !isSameLocalDay(room.Appointments[0].Start, now), tenant.Theme) }
+				</span>
+				if strings.TrimSpace(room.Appointments[0].Organizer) != "" {
+					<span class="glass-sep">·</span>
+					<span>{ room.Appointments[0].Organizer }</span>
+				}
+			</div>
+		} else {
+			<div class="glass-room-row__empty">{ tr.GlassFreeRestOfDay }</div>
+		}
+	</div>
+	<div class="glass-room-row__countdown">
+		if cd := heroCountdown(room, now, tr); cd != "" {
+			<span class="glass-countdown-pill">{ cd }</span>
+		}
+	</div>
+}
+
+templ SingleRoomPage(tenant model.Tenant, room model.Room, alias string, found bool, initialized bool, explicitTenant bool, tr i18n.Translations, flashMsg string, errMsg string) {
+	@layout.BaseWithHead(roomTitle(tenant, room, alias, found), tenant, tr, HeadAssets()) {
+		<div
+			id="single-room__wrap"
+			class="glass-sr-host"
+			hx-get={ appendTenantQuery("/partials/single-room/"+url.PathEscape(alias), tenant.Slug, explicitTenant) }
+			hx-trigger="every 30s [!document.activeElement || !document.activeElement.closest('.glass-booking-panel')]"
+			hx-swap="innerHTML"
+		>
+			@SingleRoomPartial(tenant, room, found, initialized, explicitTenant, tr, flashMsg, errMsg)
+		</div>
+	}
+}
+
+templ SingleRoomPartial(tenant model.Tenant, room model.Room, found bool, initialized bool, explicitTenant bool, tr i18n.Translations, flashMsg string, errMsg string) {
+	if !initialized && !found {
+		<div class="glass-root glass-root--center">
+			<div class="glass-bloom glass-bloom--open" aria-hidden="true"></div>
+			<div class="glass-grid" aria-hidden="true"></div>
+			<div class="glass-spinner-wrap">
+				<img class="glass-spinner" alt={ tr.LoadingAlt } src="/svgs/spinner.svg"/>
+			</div>
+		</div>
+	} else if !found {
+		<div class="glass-root glass-root--center">
+			<div class="glass-bloom glass-bloom--error" aria-hidden="true"></div>
+			<div class="glass-grid" aria-hidden="true"></div>
+			<div class="glass-card glass-error-card">
+				<h1 class="glass-error-title">{ tr.SingleRoomErrorTitle }</h1>
+				<p class="glass-error-body">{ tr.SingleRoomErrorBody }</p>
+				<a class="glass-back-link" href={ templ.SafeURL(buildURL("/", tenant.Slug, explicitTenant, "")) }>
+					← { tr.GlassBackToOverview }
+				</a>
+			</div>
+		</div>
+	} else {
+		@glassSingleRoomView(tenant, room, explicitTenant, tr.EffectiveLabels(tenant.Theme), tr, flashMsg, errMsg, time.Now())
+	}
+}
+
+templ glassSingleRoomView(tenant model.Tenant, room model.Room, explicitTenant bool, labels model.ThemeLabels, tr i18n.Translations, flashMsg string, errMsg string, now time.Time) {
+	<div class={ "glass-root glass-root--singleroom glass-state-" + roomStateKey(room, now) }>
+		<div class={ "glass-bloom glass-bloom--" + roomStateKey(room, now) } aria-hidden="true"></div>
+		<div class="glass-grid" aria-hidden="true"></div>
+		<div class="glass-sr-inner">
+			<section class="glass-card glass-sr-main">
+				<div class="glass-sr-header">
+					if strings.TrimSpace(room.Roomlist) != "" {
+						<div class="glass-kicker">{ room.Roomlist }</div>
+					} else {
+						<div class="glass-kicker">{ tenant.Name }</div>
+					}
+					<h1 class="glass-sr-room-name">{ room.Name }</h1>
+					<div class="glass-sr-status">{ statusText(labels, room) }</div>
+				</div>
+				if shouldShowHero(room, now) {
+					<div class="glass-hero">
+						<div class="glass-hero__top">
+							<span class="glass-hero__kicker">
+								if room.Busy {
+									if strings.TrimSpace(labels.NowPrefix) != "" {
+										{ labels.NowPrefix }
+									} else {
+										{ tr.CurrentMeetingLabel }
+									}
+								} else {
+									{ labels.NextUp }
+								}
+							</span>
+							if cd := heroCountdown(room, now, tr); cd != "" {
+								<span class="glass-countdown-pill">{ cd }</span>
+							}
+						</div>
+						<div class="glass-hero__body">
+							<div class="glass-avatar" aria-hidden="true">
+								{ organizerInitials(room.Appointments[0].Organizer) }
+							</div>
+							<div class="glass-hero__info">
+								<div class="glass-hero__subject">{ room.Appointments[0].Subject }</div>
+								if strings.TrimSpace(room.Appointments[0].Organizer) != "" {
+									<div class="glass-hero__organizer">{ room.Appointments[0].Organizer }</div>
+								}
+								<div
+									class="glass-hero__time"
+									data-start-ms={ strconv.FormatInt(room.Appointments[0].Start, 10) }
+									data-end-ms={ strconv.FormatInt(room.Appointments[0].End, 10) }
+									data-show-weekday={ strconv.FormatBool(tenant.Theme.ShowWeekdayInTime || !isSameLocalDay(room.Appointments[0].Start, now)) }
+								>
+									{ tr.FormatTimeRange(room.Appointments[0].Start, room.Appointments[0].End, tenant.Theme.ShowWeekdayInTime || !isSameLocalDay(room.Appointments[0].Start, now), tenant.Theme) }
+								</div>
+							</div>
+						</div>
+					</div>
+				} else {
+					<div class="glass-hero-empty">{ tr.GlassFreeRestOfDay }</div>
+				}
+				if tenant.BookingEnabled && room.ErrorMessage == "" {
+					@glassBookingPanel(tenant, room, explicitTenant, tr, flashMsg, errMsg, now)
+				}
+			</section>
+			<aside class="glass-card glass-sr-side">
+				<div class="glass-sr-side-top">
+					<div>
+						<div id="single-room__time" class="glass-sr-clock">{ tr.FormatClock(now, tenant.Theme, false) }</div>
+						<div id="single-room__date" class="glass-sr-date">{ now.Format("January 02") }</div>
+					</div>
+					<a class="glass-back-link" href={ templ.SafeURL(buildURL("/", tenant.Slug, explicitTenant, "")) }>
+						← { tr.GlassBackToOverview }
+					</a>
+				</div>
+				<div class="glass-agenda">
+					<div class="glass-kicker">{ labels.UpcomingTitle }</div>
+					if len(room.Appointments) > 1 {
+						<ul class="glass-agenda__list">
+							for _, appt := range room.Appointments[1:] {
+								<li class="glass-agenda__item">
+									<div class="glass-agenda__subject">{ appt.Subject }</div>
+									<div class="glass-agenda__meta">
+										<span
+											data-start-ms={ strconv.FormatInt(appt.Start, 10) }
+											data-end-ms={ strconv.FormatInt(appt.End, 10) }
+											data-show-weekday={ strconv.FormatBool(tenant.Theme.ShowWeekdayInTime || !isSameLocalDay(appt.Start, now)) }
+										>
+											{ tr.FormatTimeRange(appt.Start, appt.End, tenant.Theme.ShowWeekdayInTime || !isSameLocalDay(appt.Start, now), tenant.Theme) }
+										</span>
+										if strings.TrimSpace(appt.Organizer) != "" {
+											<span class="glass-sep">·</span>
+											<span>{ appt.Organizer }</span>
+										}
+									</div>
+								</li>
+							}
+						</ul>
+					} else if !shouldShowHero(room, now) && len(room.Appointments) == 1 {
+						<ul class="glass-agenda__list">
+							<li class="glass-agenda__item">
+								<div class="glass-agenda__subject">{ room.Appointments[0].Subject }</div>
+								<div class="glass-agenda__meta">
+									<span
+										data-start-ms={ strconv.FormatInt(room.Appointments[0].Start, 10) }
+										data-end-ms={ strconv.FormatInt(room.Appointments[0].End, 10) }
+										data-show-weekday="true"
+									>
+										{ tr.FormatTimeRange(room.Appointments[0].Start, room.Appointments[0].End, true, tenant.Theme) }
+									</span>
+								</div>
+							</li>
+						</ul>
+					} else {
+						<div class="glass-agenda__empty">{ tr.GlassNoUpcomingToday }</div>
+					}
+				</div>
+				if strings.TrimSpace(tenant.Theme.SingleRoomLogoURL) != "" {
+					<div class="glass-sr-logo">
+						<img src={ tenant.Theme.SingleRoomLogoURL } alt={ tenant.Name + " logo" }/>
+					</div>
+				}
+			</aside>
+		</div>
+	</div>
+}
+
+templ glassBookingPanel(tenant model.Tenant, room model.Room, explicitTenant bool, tr i18n.Translations, flashMsg string, errMsg string, now time.Time) {
+	<div class="glass-booking-panel">
+		if flashMsg != "" {
+			<div class="glass-alert glass-alert--ok">{ flashMsg }</div>
+		}
+		if errMsg != "" {
+			<div class="glass-alert glass-alert--err">{ errMsg }</div>
+		}
+		<form
+			method="post"
+			action={ templ.SafeURL(appendTenantQuery("/single-room/"+url.PathEscape(room.RoomAlias)+"/book", tenant.Slug, explicitTenant)) }
+			hx-post={ appendTenantQuery("/single-room/"+url.PathEscape(room.RoomAlias)+"/book", tenant.Slug, explicitTenant) }
+			hx-target="#single-room__wrap"
+			hx-swap="innerHTML"
+		>
+			if !room.Busy {
+				if durations := model.AvailableBookingDurations(room, false, now); len(durations) > 0 {
+					<div class="glass-booking-inputs">
+						<input class="glass-input" type="text" name="subject" placeholder={ tr.SubjectPlaceholder } autocomplete="off"/>
+						if tenant.HasBookingPIN {
+							<input class="glass-input glass-input--pin" type="password" name="pin" inputmode="numeric" placeholder={ tr.PINPlaceholder } required autocomplete="off"/>
+						}
+					</div>
+					<div class="glass-booking-group">
+						<span class="glass-booking-label">{ tr.BookNowLabel }</span>
+						<div class="glass-booking-buttons">
+							for _, mins := range durations {
+								<button type="submit" name="booking_choice" value={ fmt.Sprintf("%s:%d", model.BookingActionBookNow, mins) } class="glass-btn glass-btn--primary">
+									{ strconv.Itoa(mins) } { tr.MinSuffix }
+								</button>
+							}
+						</div>
+					</div>
+				} else {
+					<div class="glass-booking-note">{ tr.RoomSoonBusyLabel }</div>
+				}
+			} else if len(room.Appointments) > 0 {
+				if afterDurations := model.AvailableBookingDurations(room, true, now); len(afterDurations) > 0 || tenant.HasBookingPIN {
+					<div class="glass-booking-inputs">
+						if len(afterDurations) > 0 {
+							<input class="glass-input" type="text" name="subject" placeholder={ tr.BookAfterSubjectPlaceholder } autocomplete="off"/>
+						}
+						if tenant.HasBookingPIN {
+							<input class="glass-input glass-input--pin" type="password" name="pin" inputmode="numeric" placeholder={ tr.PINPlaceholder } required autocomplete="off"/>
+						}
+					</div>
+				}
+				<div class="glass-booking-group">
+					<span class="glass-booking-label">{ tr.CurrentMeetingLabel }</span>
+					<div class="glass-booking-buttons">
+						<button type="submit" name="booking_choice" value={ fmt.Sprintf("%s:0", model.BookingActionEndNow) } class="glass-btn glass-btn--danger">
+							{ tr.EndNowButton }
+						</button>
+						for _, mins := range model.AvailableBookingDurations(room, true, now) {
+							<button type="submit" name="booking_choice" value={ fmt.Sprintf("%s:%d", model.BookingActionExtend, mins) } class="glass-btn">
+								{ fmt.Sprintf(tr.ExtendFmt, mins) }
+							</button>
+						}
+					</div>
+				</div>
+				if afterDurations := model.AvailableBookingDurations(room, true, now); len(afterDurations) > 0 {
+					<div class="glass-booking-group">
+						<span class="glass-booking-label">{ tr.BookAfterLabel }</span>
+						<div class="glass-booking-buttons">
+							for _, mins := range afterDurations {
+								<button type="submit" name="booking_choice" value={ fmt.Sprintf("%s:%d", model.BookingActionBookAfter, mins) } class="glass-btn glass-btn--subtle">
+									{ strconv.Itoa(mins) } { tr.MinSuffix }
+								</button>
+							}
+						</div>
+					</div>
+				}
+			}
+		</form>
+	</div>
+}

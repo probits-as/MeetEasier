@@ -19,7 +19,11 @@ const (
 
 	PresetStandard = "standard"
 	PresetCompact  = "compact"
+	PresetGlass    = "glass"
 	PresetCustom   = "custom"
+
+	TemplateClassic = "classic"
+	TemplateGlass   = "glass"
 
 	RowLayoutStandard = "standard"
 	RowLayoutCompact  = "compact"
@@ -50,6 +54,7 @@ type ThemeLabels struct {
 
 // ThemeConfig holds styling, layout, branding assets, and labels for a tenant.
 type ThemeConfig struct {
+	Template                 string      `json:"template,omitempty"`
 	RowLayout                string      `json:"row_layout"`
 	LogoURL                  string      `json:"logo_url"`
 	FooterImageURL           string      `json:"footer_image_url"`
@@ -73,6 +78,7 @@ type ThemeConfig struct {
 // DefaultStandardTheme returns the default MeetEasier theme configuration.
 func DefaultStandardTheme() ThemeConfig {
 	return ThemeConfig{
+		Template:                 TemplateClassic,
 		RowLayout:                RowLayoutStandard,
 		LogoURL:                  "/img/logo.png",
 		FooterImageURL:           "",
@@ -96,6 +102,7 @@ func DefaultStandardTheme() ThemeConfig {
 // DefaultCompactTheme returns a compact, responsive, two-column theme preset (compact two-column layout).
 func DefaultCompactTheme() ThemeConfig {
 	return ThemeConfig{
+		Template:                 TemplateClassic,
 		RowLayout:                RowLayoutCompact,
 		LogoURL:                  "/img/logo.png",
 		FooterImageURL:           "",
@@ -167,11 +174,47 @@ func StripBuiltInDefaultLabels(l *ThemeLabels) bool {
 	return changed
 }
 
+// DefaultGlassTheme returns a modern OLED dark glass theme preset with ambient status glow.
+func DefaultGlassTheme() ThemeConfig {
+	return ThemeConfig{
+		Template:                 TemplateGlass,
+		RowLayout:                RowLayoutStandard,
+		LogoURL:                  "/img/logo.png",
+		FooterImageURL:           "",
+		SingleRoomLogoURL:        "",
+		SingleRoomStatusFontSize: "4.2rem",
+		ShowWeekdayInTime:        false,
+		BodyBg:                   "#050608",
+		CardBg:                   "#111318",
+		CardBorder:               "#262a33",
+		TitleBarBg:               "#111318",
+		PrimaryFont:              "#ffffff",
+		OpenColor:                "#22c55e",
+		OpenDarkColor:            "#16a34a",
+		BusyColor:                "#ef4444",
+		UpcomingColor:            "#f59e0b",
+		ErrorColor:               "#f97316",
+		Labels:                   ThemeLabels{},
+	}
+}
+
+// NormalizeTemplate maps an arbitrary template name to a supported template ID, defaulting to TemplateClassic.
+func NormalizeTemplate(tpl string) string {
+	switch strings.ToLower(strings.TrimSpace(tpl)) {
+	case TemplateGlass:
+		return TemplateGlass
+	default:
+		return TemplateClassic
+	}
+}
+
 // ThemeForPreset returns a copy of the preset theme or falls back to Standard.
 func ThemeForPreset(preset string) ThemeConfig {
 	switch strings.ToLower(strings.TrimSpace(preset)) {
 	case PresetCompact:
 		return DefaultCompactTheme()
+	case PresetGlass:
+		return DefaultGlassTheme()
 	default:
 		return DefaultStandardTheme()
 	}

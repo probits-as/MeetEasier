@@ -125,6 +125,11 @@ func (s *Store) ApplyThemeBundle(ctx context.Context, t *model.Tenant, bundle mo
 	// Merge onto preset defaults so omitted JSON fields keep valid fallbacks
 	base := model.ThemeForPreset(t.ThemePreset)
 	merged := bundle.Theme
+	if strings.TrimSpace(merged.Template) == "" {
+		merged.Template = base.Template
+	} else {
+		merged.Template = model.NormalizeTemplate(merged.Template)
+	}
 	if merged.RowLayout == "" {
 		merged.RowLayout = base.RowLayout
 	}

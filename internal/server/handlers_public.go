@@ -15,9 +15,8 @@ import (
 	"github.com/probits-as/meeteasier/internal/i18n"
 	"github.com/probits-as/meeteasier/internal/model"
 	"github.com/probits-as/meeteasier/internal/store"
-	"github.com/probits-as/meeteasier/views/flightboard"
 	"github.com/probits-as/meeteasier/views/layout"
-	"github.com/probits-as/meeteasier/views/singleroom"
+	"github.com/probits-as/meeteasier/views/templates"
 )
 
 func (s *Server) enforceTenantIPAllowlist(w http.ResponseWriter, r *http.Request, tenant model.Tenant, tr i18n.Translations, isJSON bool) bool {
@@ -60,7 +59,8 @@ func (s *Server) handleFlightboardPage(w http.ResponseWriter, r *http.Request) {
 	activeFilter := r.URL.Query().Get("filter")
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := flightboard.FlightboardPage(tenant, status, activeFilter, explicitTenant, tr).Render(r.Context(), w); err != nil {
+	tpl := templates.Resolve(tenant.Theme)
+	if err := tpl.FlightboardPage(tenant, status, activeFilter, explicitTenant, tr).Render(r.Context(), w); err != nil {
 		slog.Error("Render flightboard page failed", "error", err)
 	}
 }
@@ -81,7 +81,8 @@ func (s *Server) handleFlightboardPartial(w http.ResponseWriter, r *http.Request
 	activeFilter := r.URL.Query().Get("filter")
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := flightboard.FlightboardRows(tenant, status, activeFilter, explicitTenant, tr).Render(r.Context(), w); err != nil {
+	tpl := templates.Resolve(tenant.Theme)
+	if err := tpl.FlightboardPartial(tenant, status, activeFilter, explicitTenant, tr).Render(r.Context(), w); err != nil {
 		slog.Error("Render flightboard partial failed", "error", err)
 	}
 }
@@ -106,7 +107,8 @@ func (s *Server) handleSingleRoomPage(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := singleroom.SingleRoomPage(tenant, room, alias, found, status.Initialized, explicitTenant, tr, "", "").Render(r.Context(), w); err != nil {
+	tpl := templates.Resolve(tenant.Theme)
+	if err := tpl.SingleRoomPage(tenant, room, alias, found, status.Initialized, explicitTenant, tr, "", "").Render(r.Context(), w); err != nil {
 		slog.Error("Render single room page failed", "error", err)
 	}
 }
@@ -128,7 +130,8 @@ func (s *Server) handleSingleRoomPartial(w http.ResponseWriter, r *http.Request)
 	room, found := s.calMgr.GetRoomByAlias(tenant, alias)
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := singleroom.SingleRoomContent(tenant, room, found, status.Initialized, explicitTenant, tr, "", "").Render(r.Context(), w); err != nil {
+	tpl := templates.Resolve(tenant.Theme)
+	if err := tpl.SingleRoomPartial(tenant, room, found, status.Initialized, explicitTenant, tr, "", "").Render(r.Context(), w); err != nil {
 		slog.Error("Render single room partial failed", "error", err)
 	}
 }
@@ -181,11 +184,12 @@ func (s *Server) handleSingleRoomBook(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) renderSingleRoomBookResponse(w http.ResponseWriter, r *http.Request, tenant model.Tenant, room model.Room, alias string, found, explicitTenant bool, tr i18n.Translations, flashMsg, errMsg string, statusCode int) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	tpl := templates.Resolve(tenant.Theme)
 	isHTMX := strings.EqualFold(r.Header.Get("HX-Request"), "true")
 	if isHTMX {
 		// Return 200 for HTMX partial swaps so error banners are rendered inline on the touch panel.
 		w.WriteHeader(http.StatusOK)
-		if err := singleroom.SingleRoomContent(tenant, room, found, true, explicitTenant, tr, flashMsg, errMsg).Render(r.Context(), w); err != nil {
+		if err := tpl.SingleRoomPartial(tenant, room, found, true, explicitTenant, tr, flashMsg, errMsg).Render(r.Context(), w); err != nil {
 			slog.Error("Render single room booking response failed", "error", err)
 		}
 		return
@@ -194,7 +198,7 @@ func (s *Server) renderSingleRoomBookResponse(w http.ResponseWriter, r *http.Req
 	if statusCode >= 400 {
 		w.WriteHeader(statusCode)
 	}
-	if err := singleroom.SingleRoomPage(tenant, room, alias, found, true, explicitTenant, tr, flashMsg, errMsg).Render(r.Context(), w); err != nil {
+	if err := tpl.SingleRoomPage(tenant, room, alias, found, true, explicitTenant, tr, flashMsg, errMsg).Render(r.Context(), w); err != nil {
 		slog.Error("Render single room booking page failed", "error", err)
 	}
 }

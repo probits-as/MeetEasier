@@ -62,6 +62,31 @@ func buildThemeCSS(t model.Tenant) string {
 	return sb.String()
 }
 
+func ClassicHeadAssets() templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<link href=\"https://fonts.googleapis.com/css?family=Titillium+Web:100,300,400,600,700\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"/css/styles.css\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
 func Base(title string, tenant model.Tenant, tr i18n.Translations) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -78,77 +103,132 @@ func Base(title string, tenant model.Tenant, tr i18n.Translations) templ.Compone
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var1 := templ.GetChildren(ctx)
+		templ_7745c5c3_Var2 := templ.GetChildren(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"")
+		templ_7745c5c3_Var3 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+			templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+			templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+			if !templ_7745c5c3_IsBuffer {
+				defer func() {
+					templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+					if templ_7745c5c3_Err == nil {
+						templ_7745c5c3_Err = templ_7745c5c3_BufErr
+					}
+				}()
+			}
+			ctx = templ.InitializeContext(ctx)
+			templ_7745c5c3_Err = templ_7745c5c3_Var2.Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			return nil
+		})
+		templ_7745c5c3_Err = BaseWithHead(title, tenant, tr, ClassicHeadAssets()).Render(templ.WithChildren(ctx, templ_7745c5c3_Var3), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		var templ_7745c5c3_Var2 string
-		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(tr.LangCode).Resolve(ctx)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 58, Col: 25}
+		return nil
+	})
+}
+
+func BaseWithHead(title string, tenant model.Tenant, tr i18n.Translations, headExtra templ.Component) templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
 		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\"><title>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var3 string
-		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(title)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 62, Col: 17}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</title><link rel=\"shortcut icon\" href=\"/favicon.ico\"><link href=\"https://fonts.googleapis.com/css?family=Titillium+Web:100,300,400,600,700\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"/css/styles.css\">")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templ.Raw(buildThemeCSS(tenant)).Render(ctx, templ_7745c5c3_Buffer)
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<script src=\"/js/htmx.min.js\" defer></script></head><body data-locale=\"")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var4 string
-		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(tr.Locale).Resolve(ctx)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 69, Col: 31}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" data-hour12=\"")
+		ctx = templ.InitializeContext(ctx)
+		templ_7745c5c3_Var4 := templ.GetChildren(ctx)
+		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<!doctype html><html lang=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var5 string
-		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("%t", !tr.Use24Hour(tenant.Theme))).Resolve(ctx)
+		templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(tr.LangCode).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 69, Col: 94}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 69, Col: 25}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\"><title>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templ_7745c5c3_Var1.Render(ctx, templ_7745c5c3_Buffer)
+		var templ_7745c5c3_Var6 string
+		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(title)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 73, Col: 17}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<script>\n\t\t\t\t(function () {\n\t\t\t\t\tfunction activeLocale() {\n\t\t\t\t\t\treturn (document.body && document.body.getAttribute('data-locale')) || undefined;\n\t\t\t\t\t}\n\n\t\t\t\t\tfunction isHour12() {\n\t\t\t\t\t\treturn Boolean(document.body && document.body.getAttribute('data-hour12') === 'true');\n\t\t\t\t\t}\n\n\t\t\t\t\tfunction updateClocks() {\n\t\t\t\t\t\tvar now = new Date();\n\t\t\t\t\t\tvar loc = activeLocale();\n\t\t\t\t\t\tvar h12 = isHour12();\n\t\t\t\t\t\tvar hourFmt = h12 ? 'numeric' : '2-digit';\n\t\t\t\t\t\tvar fbClock = document.getElementById('clock');\n\t\t\t\t\t\tif (fbClock) {\n\t\t\t\t\t\t\tfbClock.textContent = now.toLocaleTimeString(loc, { hour: hourFmt, minute: '2-digit', second: '2-digit', hour12: h12 });\n\t\t\t\t\t\t}\n\t\t\t\t\t\tvar srTime = document.getElementById('single-room__time');\n\t\t\t\t\t\tif (srTime) {\n\t\t\t\t\t\t\tsrTime.textContent = now.toLocaleTimeString(loc, { hour: hourFmt, minute: '2-digit', hour12: h12 });\n\t\t\t\t\t\t}\n\t\t\t\t\t\tvar srDate = document.getElementById('single-room__date');\n\t\t\t\t\t\tif (srDate) {\n\t\t\t\t\t\t\tsrDate.textContent = now.toLocaleDateString(loc, { month: 'long', day: '2-digit' });\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\n\t\t\t\t\tfunction formatTimes() {\n\t\t\t\t\t\tvar loc = activeLocale();\n\t\t\t\t\t\tvar h12 = isHour12();\n\t\t\t\t\t\tvar hourFmt = h12 ? 'numeric' : '2-digit';\n\t\t\t\t\t\tvar els = document.querySelectorAll('[data-start-ms][data-end-ms]');\n\t\t\t\t\t\tfor (var i = 0; i < els.length; i++) {\n\t\t\t\t\t\t\tvar el = els[i];\n\t\t\t\t\t\t\tvar start = parseInt(el.getAttribute('data-start-ms'), 10);\n\t\t\t\t\t\t\tvar end = parseInt(el.getAttribute('data-end-ms'), 10);\n\t\t\t\t\t\t\tif (!start || !end) continue;\n\t\t\t\t\t\t\tvar showWeekday = el.getAttribute('data-show-weekday') === 'true';\n\t\t\t\t\t\t\tvar sDate = new Date(start);\n\t\t\t\t\t\t\tvar eDate = new Date(end);\n\t\t\t\t\t\t\tif (showWeekday) {\n\t\t\t\t\t\t\t\tel.textContent =\n\t\t\t\t\t\t\t\t\tsDate.toLocaleTimeString(loc, { day: '2-digit', weekday: 'short', hour: hourFmt, minute: '2-digit', hour12: h12 }) +\n\t\t\t\t\t\t\t\t\t' - ' +\n\t\t\t\t\t\t\t\t\teDate.toLocaleTimeString(loc, { weekday: 'short', hour: hourFmt, minute: '2-digit', hour12: h12 });\n\t\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t\tel.textContent =\n\t\t\t\t\t\t\t\t\tsDate.toLocaleTimeString(loc, { hour: hourFmt, minute: '2-digit', hour12: h12 }) +\n\t\t\t\t\t\t\t\t\t' - ' +\n\t\t\t\t\t\t\t\t\teDate.toLocaleTimeString(loc, { hour: hourFmt, minute: '2-digit', hour12: h12 });\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\n\t\t\t\t\tfunction bindDropdown() {\n\t\t\t\t\t\tvar filterRoot = document.getElementById('roomlist-filter');\n\t\t\t\t\t\tif (!filterRoot) return;\n\t\t\t\t\t\tvar toggle = filterRoot.querySelector('.current-filter');\n\t\t\t\t\t\tvar parentLi = toggle ? toggle.parentElement : null;\n\t\t\t\t\t\tif (toggle && parentLi && !toggle.dataset.bound) {\n\t\t\t\t\t\t\ttoggle.dataset.bound = '1';\n\t\t\t\t\t\t\ttoggle.addEventListener('click', function (e) {\n\t\t\t\t\t\t\t\te.preventDefault();\n\t\t\t\t\t\t\t\tparentLi.classList.toggle('is-open');\n\t\t\t\t\t\t\t});\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\n\t\t\t\t\tdocument.addEventListener('click', function (e) {\n\t\t\t\t\t\tvar filterRoot = document.getElementById('roomlist-filter');\n\t\t\t\t\t\tif (filterRoot && !filterRoot.contains(e.target)) {\n\t\t\t\t\t\t\tvar open = filterRoot.querySelector('.is-open');\n\t\t\t\t\t\t\tif (open) open.classList.remove('is-open');\n\t\t\t\t\t\t}\n\t\t\t\t\t});\n\n\t\t\t\t\tdocument.addEventListener('DOMContentLoaded', function () {\n\t\t\t\t\t\tupdateClocks();\n\t\t\t\t\t\tformatTimes();\n\t\t\t\t\t\tbindDropdown();\n\t\t\t\t\t\tsetInterval(updateClocks, 1000);\n\t\t\t\t\t});\n\n\t\t\t\t\tdocument.addEventListener('htmx:afterSwap', function () {\n\t\t\t\t\t\tformatTimes();\n\t\t\t\t\t\tbindDropdown();\n\t\t\t\t\t});\n\t\t\t\t})();\n\t\t\t</script></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</title><link rel=\"shortcut icon\" href=\"/favicon.ico\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if headExtra != nil {
+			templ_7745c5c3_Err = headExtra.Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = ClassicHeadAssets().Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templ.Raw(buildThemeCSS(tenant)).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<script src=\"/js/htmx.min.js\" defer></script></head><body data-locale=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var7 string
+		templ_7745c5c3_Var7, templ_7745c5c3_Err = templruntime.NewAttributeExpression(tr.Locale).Resolve(ctx)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 83, Col: 31}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" data-hour12=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var8 string
+		templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression(fmt.Sprintf("%t", !tr.Use24Hour(tenant.Theme))).Resolve(ctx)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 83, Col: 94}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templ_7745c5c3_Var4.Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<script>\n\t\t\t\t(function () {\n\t\t\t\t\tfunction activeLocale() {\n\t\t\t\t\t\treturn (document.body && document.body.getAttribute('data-locale')) || undefined;\n\t\t\t\t\t}\n\n\t\t\t\t\tfunction isHour12() {\n\t\t\t\t\t\treturn Boolean(document.body && document.body.getAttribute('data-hour12') === 'true');\n\t\t\t\t\t}\n\n\t\t\t\t\tfunction updateClocks() {\n\t\t\t\t\t\tvar now = new Date();\n\t\t\t\t\t\tvar loc = activeLocale();\n\t\t\t\t\t\tvar h12 = isHour12();\n\t\t\t\t\t\tvar hourFmt = h12 ? 'numeric' : '2-digit';\n\t\t\t\t\t\tvar fbClock = document.getElementById('clock');\n\t\t\t\t\t\tif (fbClock) {\n\t\t\t\t\t\t\tfbClock.textContent = now.toLocaleTimeString(loc, { hour: hourFmt, minute: '2-digit', second: '2-digit', hour12: h12 });\n\t\t\t\t\t\t}\n\t\t\t\t\t\tvar srTime = document.getElementById('single-room__time');\n\t\t\t\t\t\tif (srTime) {\n\t\t\t\t\t\t\tsrTime.textContent = now.toLocaleTimeString(loc, { hour: hourFmt, minute: '2-digit', hour12: h12 });\n\t\t\t\t\t\t}\n\t\t\t\t\t\tvar srDate = document.getElementById('single-room__date');\n\t\t\t\t\t\tif (srDate) {\n\t\t\t\t\t\t\tsrDate.textContent = now.toLocaleDateString(loc, { month: 'long', day: '2-digit' });\n\t\t\t\t\t\t}\n\t\t\t\t\t\tvar glassHm = document.getElementById('glass-clock-hm');\n\t\t\t\t\t\tif (glassHm) {\n\t\t\t\t\t\t\tglassHm.textContent = now.toLocaleTimeString(loc, { hour: hourFmt, minute: '2-digit', hour12: h12 });\n\t\t\t\t\t\t}\n\t\t\t\t\t\tvar glassSec = document.getElementById('glass-clock-sec');\n\t\t\t\t\t\tif (glassSec) {\n\t\t\t\t\t\t\tvar sec = String(now.getSeconds()).padStart(2, '0');\n\t\t\t\t\t\t\tglassSec.textContent = ':' + sec;\n\t\t\t\t\t\t}\n\t\t\t\t\t\tvar glassDate = document.getElementById('glass-date');\n\t\t\t\t\t\tif (glassDate) {\n\t\t\t\t\t\t\tglassDate.textContent = now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\n\t\t\t\t\tfunction formatTimes() {\n\t\t\t\t\t\tvar loc = activeLocale();\n\t\t\t\t\t\tvar h12 = isHour12();\n\t\t\t\t\t\tvar hourFmt = h12 ? 'numeric' : '2-digit';\n\t\t\t\t\t\tvar els = document.querySelectorAll('[data-start-ms][data-end-ms]');\n\t\t\t\t\t\tfor (var i = 0; i < els.length; i++) {\n\t\t\t\t\t\t\tvar el = els[i];\n\t\t\t\t\t\t\tvar start = parseInt(el.getAttribute('data-start-ms'), 10);\n\t\t\t\t\t\t\tvar end = parseInt(el.getAttribute('data-end-ms'), 10);\n\t\t\t\t\t\t\tif (!start || !end) continue;\n\t\t\t\t\t\t\tvar showWeekday = el.getAttribute('data-show-weekday') === 'true';\n\t\t\t\t\t\t\tvar sDate = new Date(start);\n\t\t\t\t\t\t\tvar eDate = new Date(end);\n\t\t\t\t\t\t\tif (showWeekday) {\n\t\t\t\t\t\t\t\tel.textContent =\n\t\t\t\t\t\t\t\t\tsDate.toLocaleTimeString(loc, { day: '2-digit', weekday: 'short', hour: hourFmt, minute: '2-digit', hour12: h12 }) +\n\t\t\t\t\t\t\t\t\t' - ' +\n\t\t\t\t\t\t\t\t\teDate.toLocaleTimeString(loc, { weekday: 'short', hour: hourFmt, minute: '2-digit', hour12: h12 });\n\t\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t\tel.textContent =\n\t\t\t\t\t\t\t\t\tsDate.toLocaleTimeString(loc, { hour: hourFmt, minute: '2-digit', hour12: h12 }) +\n\t\t\t\t\t\t\t\t\t' - ' +\n\t\t\t\t\t\t\t\t\teDate.toLocaleTimeString(loc, { hour: hourFmt, minute: '2-digit', hour12: h12 });\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\n\t\t\t\t\tfunction bindDropdown() {\n\t\t\t\t\t\tvar filterRoot = document.getElementById('roomlist-filter');\n\t\t\t\t\t\tif (!filterRoot) return;\n\t\t\t\t\t\tvar toggle = filterRoot.querySelector('.current-filter');\n\t\t\t\t\t\tvar parentLi = toggle ? toggle.parentElement : null;\n\t\t\t\t\t\tif (toggle && parentLi && !toggle.dataset.bound) {\n\t\t\t\t\t\t\ttoggle.dataset.bound = '1';\n\t\t\t\t\t\t\ttoggle.addEventListener('click', function (e) {\n\t\t\t\t\t\t\t\te.preventDefault();\n\t\t\t\t\t\t\t\tparentLi.classList.toggle('is-open');\n\t\t\t\t\t\t\t});\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\n\t\t\t\t\tdocument.addEventListener('click', function (e) {\n\t\t\t\t\t\tvar filterRoot = document.getElementById('roomlist-filter');\n\t\t\t\t\t\tif (filterRoot && !filterRoot.contains(e.target)) {\n\t\t\t\t\t\t\tvar open = filterRoot.querySelector('.is-open');\n\t\t\t\t\t\t\tif (open) open.classList.remove('is-open');\n\t\t\t\t\t\t}\n\t\t\t\t\t});\n\n\t\t\t\t\tdocument.addEventListener('DOMContentLoaded', function () {\n\t\t\t\t\t\tupdateClocks();\n\t\t\t\t\t\tformatTimes();\n\t\t\t\t\t\tbindDropdown();\n\t\t\t\t\t\tsetInterval(updateClocks, 1000);\n\t\t\t\t\t});\n\n\t\t\t\t\tdocument.addEventListener('htmx:afterSwap', function () {\n\t\t\t\t\t\tformatTimes();\n\t\t\t\t\t\tbindDropdown();\n\t\t\t\t\t});\n\t\t\t\t})();\n\t\t\t</script></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -173,7 +253,7 @@ func AccessDeniedPage(tenant model.Tenant, clientIP string, tr i18n.Translations
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Var7 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_Var10 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 			templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 			templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
 			if !templ_7745c5c3_IsBuffer {
@@ -185,88 +265,88 @@ func AccessDeniedPage(tenant model.Tenant, clientIP string, tr i18n.Translations
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<div style=\"min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem;\"><div style=\"max-width:560px; width:100%; background:var(--card-bg, #333333); border:2px solid var(--busy-color, #f04124); border-radius:12px; padding:2.5rem 2rem; text-align:center; color:var(--primary-font, #ffffff); box-shadow:0 12px 32px rgba(0,0,0,0.45);\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<div style=\"min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem;\"><div style=\"max-width:560px; width:100%; background:var(--card-bg, #333333); border:2px solid var(--busy-color, #f04124); border-radius:12px; padding:2.5rem 2rem; text-align:center; color:var(--primary-font, #ffffff); box-shadow:0 12px 32px rgba(0,0,0,0.45);\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if strings.TrimSpace(tenant.Theme.LogoURL) != "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<div style=\"margin-bottom:1.25rem;\"><img src=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<div style=\"margin-bottom:1.25rem;\"><img src=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var8 string
-				templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression(tenant.Theme.LogoURL).ResolveURL(ctx)
+				var templ_7745c5c3_Var11 string
+				templ_7745c5c3_Var11, templ_7745c5c3_Err = templruntime.NewAttributeExpression(tenant.Theme.LogoURL).ResolveURL(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 172, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 199, Col: 37}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\" alt=\"")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var11)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var9 string
-				templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression(tenant.Name).Resolve(ctx)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 172, Col: 57}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var9)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\" alt=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\" style=\"max-height:56px; max-width:220px;\"></div>")
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression(tenant.Name).Resolve(ctx)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 199, Col: 57}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var12)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "\" style=\"max-height:56px; max-width:220px;\"></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<div style=\"display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:50%; background:rgba(240,65,36,0.18); color:var(--busy-color, #f04124); margin-bottom:1rem;\"><svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 6c1.4 0 2.5 1.1 2.5 2.5V11c.55 0 1 .45 1 1v4c0 .55-.45 1-1 1h-5c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1V9.5C9.5 8.1 10.6 7 12 7zm0 1.5c-.55 0-1 .45-1 1V11h2V9.5c0-.55-.45-1-1-1z\"></path></svg></div><h1 style=\"font-size:1.65rem; font-weight:700; margin:0 0 0.75rem 0; color:var(--primary-font, #ffffff);\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<div style=\"display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:50%; background:rgba(240,65,36,0.18); color:var(--busy-color, #f04124); margin-bottom:1rem;\"><svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 6c1.4 0 2.5 1.1 2.5 2.5V11c.55 0 1 .45 1 1v4c0 .55-.45 1-1 1h-5c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1V9.5C9.5 8.1 10.6 7 12 7zm0 1.5c-.55 0-1 .45-1 1V11h2V9.5c0-.55-.45-1-1-1z\"></path></svg></div><h1 style=\"font-size:1.65rem; font-weight:700; margin:0 0 0.75rem 0; color:var(--primary-font, #ffffff);\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tr.IPBlockedHeading)
+			var templ_7745c5c3_Var13 string
+			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(tr.IPBlockedHeading)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 180, Col: 131}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 207, Col: 131}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</h1><p style=\"font-size:1.08rem; line-height:1.5; margin:0 0 1.25rem 0; opacity:0.92;\">")
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var11 string
-			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tr.IPBlockedMessage)
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 181, Col: 108}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</h1><p style=\"font-size:1.08rem; line-height:1.5; margin:0 0 1.25rem 0; opacity:0.92;\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</p><div style=\"display:inline-block; padding:0.45rem 0.9rem; border-radius:6px; background:rgba(0,0,0,0.3); border:1px solid var(--card-border, #474747); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.9rem; opacity:0.85;\">")
+			var templ_7745c5c3_Var14 string
+			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(tr.IPBlockedMessage)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 208, Col: 108}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var12 string
-			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf(tr.IPBlockedClientIPFmt, clientIP))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 183, Col: 53}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</p><div style=\"display:inline-block; padding:0.45rem 0.9rem; border-radius:6px; background:rgba(0,0,0,0.3); border:1px solid var(--card-border, #474747); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.9rem; opacity:0.85;\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</div></div></div>")
+			var templ_7745c5c3_Var15 string
+			templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf(tr.IPBlockedClientIPFmt, clientIP))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/layout/base.templ`, Line: 210, Col: 53}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</div></div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Base(tenant.Name+" - "+tr.IPBlockedPageTitle, tenant, tr).Render(templ.WithChildren(ctx, templ_7745c5c3_Var7), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Base(tenant.Name+" - "+tr.IPBlockedPageTitle, tenant, tr).Render(templ.WithChildren(ctx, templ_7745c5c3_Var10), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

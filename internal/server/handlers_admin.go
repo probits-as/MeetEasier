@@ -339,6 +339,7 @@ func (s *Server) handleAdminTenantUpdate(w http.ResponseWriter, r *http.Request)
 
 	t.ThemePreset = model.PresetCustom
 	t.Theme = model.ThemeConfig{
+		Template:                 model.NormalizeTemplate(r.FormValue("template")),
 		RowLayout:                r.FormValue("row_layout"),
 		LogoURL:                  strings.TrimSpace(r.FormValue("logo_url")),
 		FooterImageURL:           strings.TrimSpace(r.FormValue("footer_image_url")),

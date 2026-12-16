@@ -83,6 +83,7 @@ type Translations struct {
 	PresetLabel              string
 	PresetStandardOption     string
 	PresetCompactOption      string
+	PresetGlassOption        string
 	CreateTenantButton       string
 	ImportTenantHeading      string
 	ImportTenantHint         string
@@ -107,6 +108,7 @@ type Translations struct {
 	QuickPresetTitle           string
 	LoadStandardTheme          string
 	LoadCompactTheme           string
+	LoadGlassTheme             string
 	ExportThemeJSON            string
 	PresetOverwriteHint        string
 	ImportThemeSummary         string
@@ -161,6 +163,9 @@ type Translations struct {
 	BookingOrganizerLabel      string
 	BookingOrganizerHint       string
 	Sec3Title                  string
+	TemplateLabel              string
+	TemplateClassicOption      string
+	TemplateGlassOption        string
 	RowLayoutLabel             string
 	RowLayoutStandardOption    string
 	RowLayoutCompactOption     string
@@ -254,6 +259,17 @@ type Translations struct {
 	FlashEndedNow               string
 	FlashBookingUpdated         string
 	DefaultBookedSubject        string
+
+	// Glass template display labels
+	GlassAvailableRoomsLabel string
+	GlassBusyRoomsLabel      string
+	GlassFreeRestOfDay       string
+	GlassNoUpcomingToday     string
+	GlassStartsInFmt         string
+	GlassEndsInFmt           string
+	GlassBackToOverview      string
+	GlassHourShort           string
+	GlassDayShort            string
 }
 
 var catalog = map[string]Translations{
@@ -291,6 +307,7 @@ var catalog = map[string]Translations{
 		PresetLabel:              "Starter theme (Preset)",
 		PresetStandardOption:     "Standard (MeetEasier)",
 		PresetCompactOption:      "Compact (2-column, clickable row)",
+		PresetGlassOption:        "Glass (OLED dark glass, ambient glow)",
 		CreateTenantButton:       "Create tenant",
 		ImportTenantHeading:      "Import tenant from JSON",
 		ImportTenantHint:         "Creates or updates a complete tenant with colors, domains, and logos from a theme JSON bundle.",
@@ -314,6 +331,7 @@ var catalog = map[string]Translations{
 		QuickPresetTitle:           "Quick theme presets",
 		LoadStandardTheme:          "Load Standard theme",
 		LoadCompactTheme:           "Load Compact theme (2-column)",
+		LoadGlassTheme:             "Load Glass theme (OLED)",
 		ExportThemeJSON:            "Export theme (JSON)",
 		PresetOverwriteHint:        "Applying a preset replaces colors, layout, and labels with that template.",
 		ImportThemeSummary:         "Import theme from JSON (incl. images/logos)",
@@ -368,6 +386,9 @@ var catalog = map[string]Translations{
 		BookingOrganizerLabel:      "Kiosk / Organizer email (optional)",
 		BookingOrganizerHint:       "Empty = write directly to the room calendar. Set = create event from this account inviting the room as a resource so Exchange approval rules apply.",
 		Sec3Title:                  "3. Layout, Logos & Images",
+		TemplateLabel:              "Display template",
+		TemplateClassicOption:      "Classic (Standard / Compact)",
+		TemplateGlassOption:        "Glass (OLED dark glass)",
 		RowLayoutLabel:             "Flightboard row layout",
 		RowLayoutStandardOption:    "Standard (With display icon on the right)",
 		RowLayoutCompactOption:     "Compact (Clickable row, Now + Next in 2 columns, portrait support)",
@@ -459,6 +480,16 @@ var catalog = map[string]Translations{
 		FlashEndedNow:               "Meeting ended and room is now available",
 		FlashBookingUpdated:         "Booking updated",
 		DefaultBookedSubject:        "Booked by MeetEasier",
+
+		GlassAvailableRoomsLabel: "Available rooms",
+		GlassBusyRoomsLabel:      "Busy rooms",
+		GlassFreeRestOfDay:       "Free for the rest of the day",
+		GlassNoUpcomingToday:     "No more meetings today",
+		GlassStartsInFmt:         "Starts in %s",
+		GlassEndsInFmt:           "Ends in %s",
+		GlassBackToOverview:      "All rooms",
+		GlassHourShort:           "h",
+		GlassDayShort:            "d",
 	},
 	LangNorwegian: {
 		LangCode:      "nb",
@@ -494,6 +525,7 @@ var catalog = map[string]Translations{
 		PresetLabel:              "Start-tema (Preset)",
 		PresetStandardOption:     "Standard (MeetEasier)",
 		PresetCompactOption:      "Kompakt (2-kolonne, klikkbar rad)",
+		PresetGlassOption:        "Glass (OLED mørkt glass, ambient glow)",
 		CreateTenantButton:       "Opprett tenant",
 		ImportTenantHeading:      "Importer tenant fra JSON",
 		ImportTenantHint:         "Oppretter eller oppdaterer en tenant komplett med farger, domener og logoer fra en theme JSON-fil.",
@@ -517,6 +549,7 @@ var catalog = map[string]Translations{
 		QuickPresetTitle:           "Hurtigvalg for tema-preset",
 		LoadStandardTheme:          "Last Standard-tema",
 		LoadCompactTheme:           "Last Kompakt-tema (norsk 2-kolonne)",
+		LoadGlassTheme:             "Last Glass-tema (OLED)",
 		ExportThemeJSON:            "Eksporter tema (JSON)",
 		PresetOverwriteHint:        "Preset overskriver farger, layout og etiketter med valgt mal.",
 		ImportThemeSummary:         "Importer tema fra JSON (inkl. bilder/logoer)",
@@ -571,6 +604,9 @@ var catalog = map[string]Translations{
 		BookingOrganizerLabel:      "Kiosk-/Arrangør e-post (valgfritt)",
 		BookingOrganizerHint:       "Tom = skriver direkte i rommets kalender. Satt = oppretter møtet fra denne kontoen med rommet som ressurs slik at Exchange-godkjenningsregler følges.",
 		Sec3Title:                  "3. Layout, Logoer & Bilder",
+		TemplateLabel:              "Visningsmal (Template)",
+		TemplateClassicOption:      "Classic (Standard / Kompakt)",
+		TemplateGlassOption:        "Glass (OLED mørkt glass)",
 		RowLayoutLabel:             "Rad-layout på Flightboard",
 		RowLayoutStandardOption:    "Standard (Med skjerm-ikon til høyre)",
 		RowLayoutCompactOption:     "Kompakt (Klikkbar rad, Nå + Neste i 2 kolonner, stående støtte)",
@@ -662,6 +698,16 @@ var catalog = map[string]Translations{
 		FlashEndedNow:               "Møtet er avsluttet og rommet er ledig",
 		FlashBookingUpdated:         "Booking oppdatert",
 		DefaultBookedSubject:        "Booket via MeetEasier",
+
+		GlassAvailableRoomsLabel: "Ledige rom",
+		GlassBusyRoomsLabel:      "Opptatte rom",
+		GlassFreeRestOfDay:       "Ledig resten av dagen",
+		GlassNoUpcomingToday:     "Ingen flere møter i dag",
+		GlassStartsInFmt:         "Starter om %s",
+		GlassEndsInFmt:           "Slutter om %s",
+		GlassBackToOverview:      "Alle rom",
+		GlassHourShort:           "t",
+		GlassDayShort:            "d",
 	},
 }
 
@@ -755,5 +801,35 @@ func (tr Translations) FormatTimeRange(startMs, endMs int64, showWeekday bool, t
 		return fmt.Sprintf("%s - %s", s.Format("02 Mon 3:04 PM"), e.Format("Mon 3:04 PM"))
 	}
 	return fmt.Sprintf("%s - %s", s.Format("3:04 PM"), e.Format("3:04 PM"))
+}
+
+// FormatCompactDuration formats a positive duration into concise units (e.g. "25 min", "1.5 h", "2.5 d").
+func (tr Translations) FormatCompactDuration(d time.Duration) string {
+	mins := int(d.Minutes())
+	if mins < 1 {
+		mins = 1
+	}
+	if mins < 60 {
+		return fmt.Sprintf("%d %s", mins, tr.MinSuffix)
+	}
+	formatHalf := func(val float64, unit string) string {
+		rounded := float64(int(val*2+0.5)) / 2
+		s := ""
+		if rounded == float64(int(rounded)) {
+			s = fmt.Sprintf("%d %s", int(rounded), unit)
+		} else {
+			s = fmt.Sprintf("%.1f %s", rounded, unit)
+			if tr.LangCode == LangNorwegian {
+				s = strings.ReplaceAll(s, ".", ",")
+			}
+		}
+		return s
+	}
+	hours := float64(mins) / 60.0
+	if hours < 24 {
+		return formatHalf(hours, tr.GlassHourShort)
+	}
+	days := hours / 24.0
+	return formatHalf(days, tr.GlassDayShort)
 }
 
