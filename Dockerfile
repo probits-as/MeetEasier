@@ -17,7 +17,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath \
     -o /out/meeteasier ./cmd/meeteasier
 
 # Stage 2: Minimal runtime image
-FROM alpine:3.24
+FROM alpine:3.25
 LABEL org.opencontainers.image.source="https://github.com/probits-as/MeetEasier" \
       org.opencontainers.image.description="Multi-tenant conference room display server built in Go" \
       org.opencontainers.image.licenses="GPL-3.0-only"
