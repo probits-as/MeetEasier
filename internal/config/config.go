@@ -24,6 +24,7 @@ var knownKeys = []string{
 	"log_level",
 	"log_format",
 	"static_dir",
+	"locales_dir",
 	"admin_username",
 	"admin_password",
 	"admin_api_token",
@@ -54,6 +55,7 @@ type AppConfig struct {
 	LogLevel        string
 	LogFormat       string
 	StaticDir       string
+	LocalesDir      string
 	AdminUsername   string
 	AdminPassword   string
 	AdminAPIToken   string
@@ -159,6 +161,7 @@ func setupDefaultsAndEnv(v *viper.Viper) {
 	v.SetDefault("log_level", "info")
 	v.SetDefault("log_format", "text")
 	v.SetDefault("static_dir", "static")
+	v.SetDefault("locales_dir", "/app/locales")
 	v.SetDefault("admin_username", "admin")
 	v.SetDefault("admin_password", "admin123")
 	v.SetDefault("admin_api_token", "")
@@ -219,6 +222,7 @@ func extractConfig(v *viper.Viper) AppConfig {
 		LogLevel:           v.GetString("log_level"),
 		LogFormat:          strings.ToLower(strings.TrimSpace(v.GetString("log_format"))),
 		StaticDir:          strings.TrimSpace(v.GetString("static_dir")),
+		LocalesDir:         strings.TrimSpace(v.GetString("locales_dir")),
 		AdminUsername:      v.GetString("admin_username"),
 		AdminPassword:      v.GetString("admin_password"),
 		AdminAPIToken:      strings.TrimSpace(v.GetString("admin_api_token")),

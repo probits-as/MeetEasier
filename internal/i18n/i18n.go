@@ -19,17 +19,48 @@ type LanguageOption struct {
 	Name string
 }
 
-// SupportedLanguages returns all supported interface languages in display order.
+// SupportedLanguages returns all supported interface languages in display order
+// (built-in languages plus any validated external locale packs loaded at runtime).
 func SupportedLanguages() []LanguageOption {
-	return []LanguageOption{
-		{Code: LangEnglish, Name: "English"},
-		{Code: LangNorwegian, Name: "Norsk"},
+	customMu.RLock()
+	defer customMu.RUnlock()
+
+	out := []LanguageOption{
+		{Code: LangEnglish, Name: builtinNameLocked(LangEnglish, "English")},
+		{Code: LangNorwegian, Name: builtinNameLocked(LangNorwegian, "Norsk")},
 	}
+	for _, opt := range customOrder {
+		if opt.Code == LangEnglish || opt.Code == LangNorwegian {
+			continue
+		}
+		out = append(out, opt)
+	}
+	return out
 }
 
-// Normalize maps aliases ("no", "nb-NO", "en-US", etc.) to canonical language codes ("en" or "nb").
+// Normalize maps aliases ("no", "nb-NO", "en-US", "cs-CZ", etc.) to a loaded canonical language code,
+// falling back to English ("en").
 func Normalize(code string) string {
 	c := strings.ToLower(strings.TrimSpace(code))
+	if c == "" {
+		return LangEnglish
+	}
+	c = strings.ReplaceAll(c, "_", "-")
+
+	customMu.RLock()
+	if _, ok := customCatalog[c]; ok {
+		customMu.RUnlock()
+		return c
+	}
+	if idx := strings.IndexByte(c, '-'); idx > 0 {
+		base := c[:idx]
+		if _, ok := customCatalog[base]; ok {
+			customMu.RUnlock()
+			return base
+		}
+	}
+	customMu.RUnlock()
+
 	switch {
 	case c == "nb" || c == "no" || c == "nn" || strings.HasPrefix(c, "nb-") || strings.HasPrefix(c, "no-") || strings.HasPrefix(c, "nn-"):
 		return LangNorwegian
@@ -713,7 +744,15 @@ var catalog = map[string]Translations{
 
 // For returns the translation bundle for the requested language code, defaulting to English.
 func For(lang string) Translations {
-	if tr, ok := catalog[Normalize(lang)]; ok {
+	norm := Normalize(lang)
+	customMu.RLock()
+	if tr, ok := customCatalog[norm]; ok {
+		customMu.RUnlock()
+		return tr
+	}
+	customMu.RUnlock()
+
+	if tr, ok := catalog[norm]; ok {
 		return tr
 	}
 	return catalog[LangEnglish]

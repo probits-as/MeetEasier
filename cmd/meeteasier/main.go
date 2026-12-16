@@ -18,6 +18,7 @@ import (
 
 	"github.com/probits-as/meeteasier/internal/calendar"
 	"github.com/probits-as/meeteasier/internal/config"
+	"github.com/probits-as/meeteasier/internal/i18n"
 	"github.com/probits-as/meeteasier/internal/model"
 	"github.com/probits-as/meeteasier/internal/server"
 	"github.com/probits-as/meeteasier/internal/store"
@@ -48,12 +49,14 @@ func newRootCmd() *cobra.Command {
 	}
 
 	rootCmd.PersistentFlags().StringP("config", "c", "", "Path to configuration file (yaml, json, toml, env)")
-	rootCmd.PersistentFlags().String("lang", "en", "Default interface language (en, nb)")
+	rootCmd.PersistentFlags().String("lang", "en", "Default interface language (en, nb, or loaded custom locale code)")
+	rootCmd.PersistentFlags().String("locales-dir", "/app/locales", "Directory scanned for external *.json locale packs")
 	rootCmd.PersistentFlags().String("db-path", "./data/meeteasier.db", "Path to SQLite database file")
 	rootCmd.PersistentFlags().String("log-level", "info", "Logging level (debug, info, warn, error)")
 	rootCmd.PersistentFlags().String("log-format", "text", "Log output format (text, json)")
 	_ = viper.BindPFlag("config_file", rootCmd.PersistentFlags().Lookup("config"))
 	_ = viper.BindPFlag("language", rootCmd.PersistentFlags().Lookup("lang"))
+	_ = viper.BindPFlag("locales_dir", rootCmd.PersistentFlags().Lookup("locales-dir"))
 	_ = viper.BindPFlag("db_path", rootCmd.PersistentFlags().Lookup("db-path"))
 	_ = viper.BindPFlag("log_level", rootCmd.PersistentFlags().Lookup("log-level"))
 	_ = viper.BindPFlag("log_format", rootCmd.PersistentFlags().Lookup("log-format"))
@@ -238,8 +241,73 @@ func newRootCmd() *cobra.Command {
 		},
 	}
 
+	i18nCmd := &cobra.Command{
+		Use:   "i18n",
+		Short: "Export and validate external language pack JSON files",
+	}
+
+	var tplBase, tplOut string
+	exportTplCmd := &cobra.Command{
+		Use:   "export-template",
+		Short: "Export a complete JSON translation template for creating a custom language pack",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			tpl := i18n.ExportTemplate(tplBase)
+			out := os.Stdout
+			if strings.TrimSpace(tplOut) != "" {
+				f, err := os.Create(tplOut)
+				if err != nil {
+					return fmt.Errorf("create output file: %w", err)
+				}
+				defer f.Close()
+				out = f
+			}
+			enc := json.NewEncoder(out)
+			enc.SetIndent("", "  ")
+			return enc.Encode(tpl)
+		},
+	}
+	exportTplCmd.Flags().StringVar(&tplBase, "base", "en", "Base language for reference strings (en or nb)")
+	exportTplCmd.Flags().StringVarP(&tplOut, "output", "o", "", "Write template JSON to file instead of stdout")
+
+	validateLocaleCmd := &cobra.Command{
+		Use:   "validate <locale.json>",
+		Short: "Validate an external language pack JSON file for missing keys, unknown keys, and printf placeholders",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			raw, err := os.ReadFile(args[0])
+			if err != nil {
+				return fmt.Errorf("read locale file: %w", err)
+			}
+			_, report, err := i18n.ParseLocaleBytes(raw, args[0])
+			if err != nil {
+				return fmt.Errorf("validation failed: %w", err)
+			}
+			fmt.Printf("Locale: %s (%s)\n", report.Name, report.Code)
+			fmt.Printf("Translated keys: %d / %d\n", report.TranslatedKeys, report.TotalKeys)
+			for _, w := range report.Warnings {
+				fmt.Printf("WARNING: %s\n", w)
+			}
+			if len(report.MissingKeys) > 0 {
+				fmt.Printf("Missing keys (%d, will fall back to English): %s\n", len(report.MissingKeys), strings.Join(report.MissingKeys, ", "))
+			}
+			if len(report.UnknownKeys) > 0 {
+				fmt.Printf("Unknown keys (%d, ignored): %s\n", len(report.UnknownKeys), strings.Join(report.UnknownKeys, ", "))
+			}
+			if len(report.InvalidFormatKeys) > 0 {
+				fmt.Printf("Invalid format placeholders (%d, will fall back to English):\n", len(report.InvalidFormatKeys))
+				for _, m := range report.InvalidFormatKeys {
+					fmt.Printf("  - %s: expected %v, got %v\n", m.Key, m.Expected, m.Got)
+				}
+				return fmt.Errorf("locale %q has %d invalid format placeholder(s)", report.Code, len(report.InvalidFormatKeys))
+			}
+			fmt.Println("Validation passed.")
+			return nil
+		},
+	}
+	i18nCmd.AddCommand(exportTplCmd, validateLocaleCmd)
+
 	adminCmd.AddCommand(resetPwCmd)
-	rootCmd.AddCommand(serveCmd, importCmd, exportCmd, adminCmd, healthcheckCmd)
+	rootCmd.AddCommand(serveCmd, importCmd, exportCmd, adminCmd, i18nCmd, healthcheckCmd)
 	return rootCmd
 }
 
@@ -249,6 +317,10 @@ func runServe(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	setupLogger(cfg.LogLevel, cfg.LogFormat)
+
+	if _, err := i18n.LoadLocalesDir(cfg.LocalesDir); err != nil {
+		slog.Warn("Failed to load external locale packs", "dir", cfg.LocalesDir, "error", err)
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()

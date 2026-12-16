@@ -33,9 +33,10 @@ Full multi-tenant administration: configure Microsoft 365 or Mock calendar sourc
 
 - **Single Go binary + SQLite (`modernc.org/sqlite`)**: No Node.js, npm, or external database required.
 - **Multi-Tenant & Custom Domains**: Route tenants by HTTP `Host` / `X-Forwarded-Host` (including `*.domain.com` wildcards) or `?tenant=<slug>` preview parameter.
-- **Theme Presets & Full Customization**:
+- **Theme Presets & Display Templates**:
   - `standard` preset (classic MeetEasier flightboard + single-room layout)
   - `compact` preset (2-column current + next meeting cards, portrait support, clickable rows)
+  - `glass` preset (OLED dark glass template with ambient status bloom, summary cards, hero countdowns, and agenda)
   - Custom colors, labels, uploaded logos/banners stored in SQLite, and per-tenant Custom CSS.
 - **Portable Theme Bundles (JSON Export & Import)**: Export/import themes (including base64-encoded logos/assets) from the `/admin` UI or automated scripts via `/api/admin/*`.
 - **Resilient Caching**: Background polling per tenant with stale-while-revalidate fallback if Microsoft Graph is temporarily unreachable.
@@ -85,10 +86,20 @@ When a configuration file is loaded, MeetEasier watches it automatically (`fsnot
 
 ### Language & Localization
 
-Supported languages: **English (`en`, default)** and **Norsk Bokmål (`nb`)**.
+Built-in languages: **English (`en`, default)** and **Norsk Bokmål (`nb`)**.
 
 - **Admin UI & Login (`/admin`, `/admin/login`):** Switch interface language directly from the top-bar selector (persisted in SQLite) or via `--lang`, `MEETEASIER_LANGUAGE` (`LANGUAGE`), or `language` in the config file.
 - **Per-Tenant Display Language:** Each tenant defaults to the global interface language (except legacy `compact` preset tenants, which default to `nb`), or can explicitly override `Display & booking language` (`language`) in `/admin` or Theme JSON.
+- **Custom Language Packs (`MEETEASIER_LOCALES_DIR` / `--locales-dir`, default `/app/locales`):**
+  Drop any `<lang>.json` translation file into the locales directory (e.g., mounted via Docker volume or Kubernetes `ConfigMap`) to add new languages without rebuilding or modifying the repository:
+  ```sh
+  # 1. Export a ready-to-translate JSON template with all keys
+  ./bin/meeteasier i18n export-template --base en -o ./locales/cs.json
+
+  # 2. Edit code, name, locale, and strings, then validate placeholders & keys
+  ./bin/meeteasier i18n validate ./locales/cs.json
+  ```
+  Missing keys or strings with mismatched `fmt` placeholders automatically fall back safely to English and log a clear warning on startup. Loaded languages automatically appear in the `/admin` language selectors.
 
 ## Theme Export / Import & Authorized Admin API
 

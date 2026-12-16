@@ -29,7 +29,7 @@ WORKDIR /app
 COPY --from=builder /out/meeteasier /app/meeteasier
 COPY static /app/static
 
-RUN mkdir -p /app/data /app/bootstrap && chown -R meeteasier:meeteasier /app
+RUN mkdir -p /app/data /app/bootstrap /app/locales && chown -R meeteasier:meeteasier /app
 
 USER meeteasier
 EXPOSE 8080
