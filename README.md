@@ -9,13 +9,22 @@ MeetEasier connects to **Microsoft Graph API** (or runs in an offline **Mock/Dem
 ## Screenshots & Interface Tour
 
 ### Hallway Flightboards
-Display all conference rooms across floors with real-time status indicators, meeting countdowns, and upcoming schedules. Choose between the classic standard flightboard or the compact two-column card layout:
+Display all conference rooms across floors with real-time status indicators, meeting countdowns, and upcoming schedules. Choose between the classic standard flightboard, the compact two-column card layout, or the modern OLED **Glass** display template:
 
 | Standard Theme Preset | Compact Theme Preset (2-Column) |
 |:---:|:---:|
 | [![Standard Flightboard](docs/images/flightboard-standard.png)](docs/images/flightboard-standard.png) | [![Compact Flightboard](docs/images/flightboard-compact.png)](docs/images/flightboard-compact.png) |
 
-### Outside-the-Door Tablet Displays (`/single-room/<alias>`)
+### Glass Display Template (OLED Dark Glass + Ambient Glow)
+Designed for modern OLED panels and hallway/door tablets. Features a deep `#050608` canvas with status-tinted ambient bloom, frosted glass cards, room availability summary counters, organizer initials hero cards, and compact meeting countdowns:
+
+[![Glass Flightboard](docs/images/flightboard-glass.png)](docs/images/flightboard-glass.png)
+
+| Glass Single Room — Available | Glass Single Room — Busy |
+|:---:|:---:|
+| [![Glass Single Room Available](docs/images/single-room-glass-available.png)](docs/images/single-room-glass-available.png) | [![Glass Single Room Busy](docs/images/single-room-glass-busy.png)](docs/images/single-room-glass-busy.png) |
+
+### Outside-the-Door Tablet Displays (`/single-room/<alias>`, Classic)
 Optimized for touch tablets (e.g. iPad, Android, Kindle Fire) mounted outside conference rooms. Features high-visibility availability status and optional interactive touch booking (*Book now*, *Extend +15m*, *End early*):
 
 | Room In Use (Busy) | Room Available (Instant Touch Booking) |
