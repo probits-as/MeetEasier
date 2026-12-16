@@ -270,4 +270,9 @@ Expose standard Prometheus text exposition format on `GET /metrics`:
 
 ## License
 
-MeetEasier is licensed under the [GNU General Public License v3.0](LICENSE).
+MeetEasier is licensed under the [GNU General Public License v3.0](LICENSE), inherited from the upstream project.
+
+## Credits
+
+- Original project: [danxfisher/MeetEasier](https://github.com/danxfisher/MeetEasier) — the original Node.js/React conference room display project that inspired this Go rewrite and its classic layout.
+- Community ecosystem & forks: [michaelkalus/MeetEasier](https://github.com/michaelkalus/MeetEasier) and other forks keeping the MeetEasier ecosystem alive.
